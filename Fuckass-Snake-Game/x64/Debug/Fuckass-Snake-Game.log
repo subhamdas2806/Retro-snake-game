@@ -1,0 +1,9 @@
+﻿  Fuckass-Snake-Game.cpp
+E:\projects\Fuckass-Snake-Game\Fuckass-Snake-Game\Fuckass-Snake-Game.cpp(51,69): warning C4244: 'argument': conversion from 'float' to 'int', possible loss of data
+E:\projects\Fuckass-Snake-Game\Fuckass-Snake-Game\Fuckass-Snake-Game.cpp(51,37): warning C4244: 'argument': conversion from 'float' to 'int', possible loss of data
+E:\projects\Fuckass-Snake-Game\Fuckass-Snake-Game\Fuckass-Snake-Game.cpp(56,17): warning C4244: 'initializing': conversion from 'int' to 'float', possible loss of data
+E:\projects\Fuckass-Snake-Game\Fuckass-Snake-Game\Fuckass-Snake-Game.cpp(57,17): warning C4244: 'initializing': conversion from 'int' to 'float', possible loss of data
+E:\projects\Fuckass-Snake-Game\Fuckass-Snake-Game\Fuckass-Snake-Game.cpp(27,1): warning C4715: 'elementindeque': not all control paths return a value
+  Fuckass-Snake-Game.vcxproj -> E:\projects\Fuckass-Snake-Game\x64\Debug\Fuckass-Snake-Game.exe
+  'pwsh.exe' is not recognized as an internal or external command,
+  operable program or batch file.
