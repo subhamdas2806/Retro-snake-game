@@ -10,8 +10,8 @@
 #include <deque>
 const int cellSize = 30;
 const int cellCount = 25;
-const int screenWidth = cellsize * cellCount;
-const int screenHeight = cellsize * cellCount;
+const int screenWidth  = cellSize * cellCount;
+const int screenHeight = cellSize * cellCount;
 
 Color nokiabg = { 168, 205, 8,255 };
 Color nokiagreen = { 52, 75, 4,255 };

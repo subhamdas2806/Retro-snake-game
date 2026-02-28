@@ -35,7 +35,7 @@ public:
 
     Food(deque <Vector2> snakebody) 
     {
-        Image image = LoadImage("E://projects//Fuckass-Snake-Game//Fuckass-Snake-Game//food.png");
+        Image image = LoadImage("food.png");
         texture = LoadTextureFromImage(image);
         UnloadImage(image);
         position = randigeneratorPOS(snakebody);
