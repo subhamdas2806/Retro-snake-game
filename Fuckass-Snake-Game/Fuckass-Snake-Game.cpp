@@ -3,7 +3,7 @@
 
 double lastupdateTime = 0; // it keeps record of the last update time and helps in comparing with the current time
 
-static bool allowmore = false;// so that every tick only allow one input
+static bool allowMove = false;// so that every tick only allow one input
 
 bool elementindeque(Vector2 element, deque<Vector2> deque) // basically used to check if the food position in under the snakes body AND self collision
 {
@@ -53,14 +53,14 @@ public:
 
     Vector2 randicell()
     {
-        float x = GetRandomValue(0, cellcount - 1);
-        float y = GetRandomValue(0, cellcount - 1);
+        float x = GetRandomValue(0, cellCount  - 1);
+        float y = GetRandomValue(0, cellCount  - 1);
         return Vector2{ x, y };
     }
 
     Vector2 randigeneratorPOS(deque<Vector2> snakebody)
     {
-        Vector2 postion = randicell();
+        Vector2 position = randicell();
         while (elementindeque(position, snakebody))
         {
             position = randicell();
@@ -95,11 +95,7 @@ public:
     }
     void Update()
     {
-    //   new head = old head position + direction vector
-    //   e.g. head at (6,9) moving right {1,0} → new head at (7,9)
-    //   then Add the new head to the FRONT of the list.
-    //  then Remove the old tail from the BACK of the list.
-    //  If addSegment is true, we skip keeping the old tail
+
         body.push_front(Vector2Add(body[0], direction));
 
         if(addSegment == true)
@@ -131,70 +127,161 @@ public:
     Game()
     {
         InitAudioDevice();
-        
+        eatSound = LoadSound("Sounds/eat.mp3");
+        wallSound = LoadSound("Sounds/wall.mp3");
     }
+
+    ~Game()
+    {
+        UnloadSound(eatSound);  // Free the eat sound from memory
+        UnloadSound(wallSound); // Free the wall sound from memory
+        CloseAudioDevice();     // Turn off the audio system
+    }
+
+    
 
     void Draw()
     {
         food.Draw();
         snake.Draw();
     }
+
     void Update()
     {
-        snake.Update();
-        foodcollision();
+        if (running) // Only update if the game is active, not paused
+        {
+            snake.Update();            // Move the snake one step
+            CheckCollisionWithFood();  // Did the snake reach the food?
+            CheckCollisionWithEdges(); // Did the snake hit a wall?
+            CheckCollisionWithTail();  // Did the snake hit itself?
+        }
     }
-    void foodcollision()
+
+    void CheckCollisionWithFood()
     {
         if (Vector2Equals(snake.body[0], food.position))
         {
-            food.position = food.randigeneratorPOS(snake.body);
+            // Food was eaten! Move it somewhere new that isn't on the snake.
+            food.position    = food.randigeneratorPOS(snake.body);
+
+            // Mark that the snake should grow on the next movement update.
+            snake.addSegment = true;
+
+            score++;                 // Player gets a point
+            PlaySound(eatSound);     // Play the crunch/eat sound
         }
     }
+
+    void CheckCollisionWithEdges()
+    {
+        // Check left and right walls
+        if (snake.body[0].x == cellCount || snake.body[0].x == -1)
+        {
+            GameOver(); // Head is off the left or right edge
+        }
+        // Check top and bottom walls
+        if (snake.body[0].y == cellCount || snake.body[0].y == -1)
+        {
+            GameOver(); // Head is off the top or bottom edge
+        }
+    }
+
+    void GameOver()
+    {
+        snake.Reset();                                     // Put the snake back to start
+        food.position = food.randigeneratorPOS(snake.body); // Move food somewhere new
+        running       = false;                             // Pause the game
+        score         = 0;                                 // Wipe the score
+        PlaySound(wallSound);                              // Play the death sound
+    }
+
+    void CheckCollisionWithTail()
+    {
+        deque<Vector2> headlessBody = snake.body; // Copy the whole body list
+        headlessBody.pop_front();                 // Remove the head from the copy
+
+        // Is the head's position anywhere in the tail segments?
+        if (elementindeque(snake.body[0], headlessBody))
+        {
+            GameOver(); // Head is touching the body — snake ate itself!
+        }
+    }
+
 };
 
 int main()
 {
-    cout << "game dev are retards" << endl;
+    cout << "Starting the game..." << endl;
 
-    InitWindow(cellsize*cellcount, cellsize * cellcount, "fuckasswindow");
+    InitWindow(2 * offset + cellsize * cellCount,
+               2 * offset + cellsize * cellCount,
+               "Retro Snake");
+
     SetTargetFPS(60);
 
     Game game = Game();
 
-    
-    while (!WindowShouldClose())
+    while (WindowShouldClose() == false)
     {
         BeginDrawing();
-        ClearBackground(nokiabg);
-
-//        DrawRectangleLinesEx(Rectangle{ (float)offset - 5, (float)offset - 5, (float)cellSize * cellCount + 10, (float)cellSize * cellCount + 10 }, 5, nokiagreen);
-
-        DrawText("retro snake", (GetScreenWidth() - MeasureText("retro snake", 30)) / 2, 20, 30, nokiagreen);
-
-        if (IsKeyPressed(KEY_UP) && game.snake.direction.y !=1)
-        {
-            game.snake.direction = { 0,-1 };
-        }
-        if (IsKeyPressed(KEY_DOWN) && game.snake.direction.y != -1)
-        {
-            game.snake.direction = { 0,1 };
-        }
-        if (IsKeyPressed(KEY_LEFT) && game.snake.direction.x != 1)
-        {
-            game.snake.direction = { -1,0 };
-        }
-        if (IsKeyPressed(KEY_RIGHT) && game.snake.direction.x != -1)
-        {
-            game.snake.direction = { 1,0 };
-        }
 
         if (eventtrigger(0.2))
         {
+            allowMove = true;
             game.Update();
         }
 
+        if (IsKeyPressed(KEY_UP) && game.snake.direction.y != 1 && allowMove)
+        {
+            game.snake.direction = {0, -1};
+            game.running         = true;
+            allowMove            = false;
+        }
+
+        if (IsKeyPressed(KEY_DOWN) && game.snake.direction.y != -1 && allowMove)
+        {
+            game.snake.direction = {0, 1};
+            game.running         = true;
+            allowMove            = false;
+        }
+
+        if (IsKeyPressed(KEY_LEFT) && game.snake.direction.x != 1 && allowMove)
+        {
+            game.snake.direction = {-1, 0};
+            game.running         = true;
+            allowMove            = false;
+        }
+
+        if (IsKeyPressed(KEY_RIGHT) && game.snake.direction.x != -1 && allowMove)
+        {
+            game.snake.direction = {1, 0};
+            game.running         = true;
+            allowMove            = false;
+        }
+
+        ClearBackground(nokiabg);
+
+        DrawRectangleLinesEx(
+            Rectangle{
+                (float)offset - 5,
+                (float)offset - 5,
+                (float)cellsize * cellCount + 10,
+                (float)cellsize * cellCount + 10
+            },
+            5,
+            nokiagreen
+        );
+
+        DrawText("Retro Snake", offset - 5, 20, 40, nokiagreen);
+
+        DrawText(TextFormat("%i", game.score),
+                 offset - 5,
+                 offset + cellsize * cellCount + 10,
+                 40,
+                 nokiagreen);
+
         game.Draw();
+
         EndDrawing();
     }
 
