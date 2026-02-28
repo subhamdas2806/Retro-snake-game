@@ -1,8 +1,90 @@
-.vs/
-bin/
-obj/
+# =========================
+# Visual Studio
+# =========================
+
+# User-specific files
+*.rsuser
+*.suo
 *.user
+*.userosscache
+*.sln.docstates
+
+# Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio cache/options
 .vs/
-bin/
-obj/
-*.user
+
+# Visual Studio generated files
+Generated Files/
+
+# =========================
+# C++ compiled files
+# =========================
+
+*.obj
+*.o
+*.pch
+*.pdb
+*.ilk
+*.ipdb
+*.iobj
+*.exe
+*.out
+*.app
+
+# =========================
+# Temporary files
+# =========================
+
+*.log
+*.tlog
+*.tmp
+*.cache
+*.idb
+
+# =========================
+# OS generated files
+# =========================
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Mac
+.DS_Store
+
+# Linux
+*~
+
+# =========================
+# VS Code (optional)
+# =========================
+
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# =========================
+# Assets (keep these tracked)
+# =========================
+
+# DO NOT ignore your game assets
+# Example:
+# !assets/
+# !sprites/
+# !textures/
+
+# =========================
+# Git
+# =========================
+
+.gitignore
