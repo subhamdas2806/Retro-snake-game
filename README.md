@@ -88,4 +88,4 @@ Make sure `food.png` and the `Sounds/` folder are sitting next to the exe or the
 
 ## License
 
-MIT. Do whatever.
+Do whatever tf you want
